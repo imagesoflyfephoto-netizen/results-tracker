@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShootProof Gallery Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .stat-sub {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .progress-section {
+            margin-bottom: 30px;
+        }
+
+        .progress-label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 24px;
+            background: #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .daily-tracker {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .daily-label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .daily-history {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-date {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .history-count {
+            background: #f0f0f0;
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .timeline {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #667eea;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .timeline-dot.completed {
+            background: #28a745;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-date {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .timeline-desc {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .motivational {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        .no-history {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📸 ShootProof Gallery Tracker</h1>
+            <p>Images of Lyfe Photography - Soft Launch Campaign</p>
+        </div>
+
+        <div class="content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Images</div>
+                    <div class="stat-value" id="totalImages">0</div>
+                    <div class="stat-sub">Goal: 25-40</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Days Remaining</div>
+                    <div class="stat-value" id="daysRemaining">7</div>
+                    <div class="stat-sub">Until July 11</div>
+                </div>
+            </div>
+
+            <div class="progress-section">
+                <div class="progress-label">Overall Progress</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%;">
+                        <span id="progressPercent">0%</span>
+                    </div>
+                </div>
+                <div class="progress-text" id="progressText">0 / 25-40 images</div>
+            </div>
+
+            <div class="daily-tracker">
+                <div class="daily-label">Today's Count</div>
+                <div class="input-group">
+                    <input type="number" id="dailyInput" placeholder="Enter images found today" min="0" max="50">
+                    <button onclick="addDaily()">Add</button>
+                </div>
+                <div style="font-size: 13px; color: #666;">Daily target: 5-10 images</div>
+            </div>
+
+            <div class="daily-history">
+                <div class="daily-label">History</div>
+                <div id="historyContainer" class="no-history">No entries yet. Start tracking today!</div>
+            </div>
+
+            <div class="timeline">
+                <div class="daily-label">Campaign Timeline</div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot" id="todayDot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">Today</div>
+                        <div class="timeline-desc">Start collecting images (5-10 per day)</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot" id="midDot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">July 8-10</div>
+                        <div class="timeline-desc">Final days to collect images (aim for 25-40 total)</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">July 11</div>
+                        <div class="timeline-desc">Final collection day - deadline!</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date">July 12</div>
+                        <div class="timeline-desc">🚀 Soft Launch - Post to ShootProof Gallery</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="motivational" id="motivational">
+                You've got this! One day at a time, 5-10 images closer to launch day. 💪
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEADLINE = new Date('2026-07-11').getTime();
+        const MIN_GOAL = 25;
+        const MAX_GOAL = 40;
+
+        function loadData() {
+            const saved = localStorage.getItem('shootProofData');
+            return saved ? JSON.parse(saved) : {};
+        }
+
+        function saveData(data) {
+            localStorage.setItem('shootProofData', JSON.stringify(data));
+        }
+
+        function getToday() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function updateUI() {
+            const data = loadData();
+            const total = Object.values(data).reduce((sum, val) => sum + val, 0);
+            const daysRemaining = Math.max(0, Math.ceil((DEADLINE - Date.now()) / (1000 * 60 * 60 * 24)));
+
+            document.getElementById('totalImages').textContent = total;
+            document.getElementById('daysRemaining').textContent = daysRemaining;
+
+            const progressPercent = Math.min(100, Math.round((total / MIN_GOAL) * 100));
+            document.getElementById('progressFill').style.width = progressPercent + '%';
+            document.getElementById('progressPercent').textContent = progressPercent + '%';
+            document.getElementById('progressText').textContent = `${total} / 25-40 images`;
+
+            // Update motivational message
+            if (total >= MIN_GOAL && total <= MAX_GOAL) {
+                document.getElementById('motivational').textContent = '🎉 You\'ve hit the minimum! Keep going for the maximum!';
+            } else if (total > MAX_GOAL) {
+                document.getElementById('motivational').textContent = '🌟 Amazing! You\'ve exceeded your goal! Ready for launch! 🚀';
+            } else if (daysRemaining === 0) {
+                document.getElementById('motivational').textContent = '📸 Today is launch day! Get those final shots!';
+            }
+
+            // Update history
+            updateHistory(data);
+
+            // Update timeline dots
+            if (total > 0) {
+                document.getElementById('todayDot').classList.add('completed');
+            }
+            if (total >= 15) {
+                document.getElementById('midDot').classList.add('completed');
+            }
+        }
+
+        function updateHistory(data) {
+            const container = document.getElementById('historyContainer');
+            const sorted = Object.entries(data)
+                .sort((a, b) => new Date(b[0]) - new Date(a[0]));
+
+            if (sorted.length === 0) {
+                container.innerHTML = '<div class="no-history">No entries yet. Start tracking today!</div>';
+                return;
+            }
+
+            container.innerHTML = sorted.map(([date, count]) => {
+                const dateObj = new Date(date + 'T00:00:00');
+                const formatted = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' });
+                return `
+                    <div class="history-item">
+                        <span class="history-date">${formatted}</span>
+                        <span class="history-count">${count} images</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addDaily() {
+            const input = document.getElementById('dailyInput');
+            const count = parseInt(input.value);
+
+            if (isNaN(count) || count < 0) {
+                alert('Please enter a valid number');
+                return;
+            }
+
+            if (count === 0) {
+                alert('Enter at least 1 image');
+                return;
+            }
+
+            const data = loadData();
+            const today = getToday();
+            data[today] = (data[today] || 0) + count;
+            saveData(data);
+
+            input.value = '';
+            updateUI();
+
+            // Show confirmation
+            alert(`✓ Added ${count} image${count > 1 ? 's' : ''} for today!`);
+        }
+
+        // Allow Enter key
+        document.getElementById('dailyInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addDaily();
+        });
+
+        // Initial load
+        updateUI();
+
+        // Refresh every minute
+        setInterval(updateUI, 60000);
+    </script>
+</body>
+</html>
